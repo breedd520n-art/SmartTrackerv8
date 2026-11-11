@@ -1,0 +1,13 @@
+{
+  "projectId": "72202527",
+  "functions": {
+    "market-data": {
+      "hasChanged": false,
+      "hash": "e83cfe202ab88217440337c902be50eeac9eea5f7db2904202314b7aa8093ee3"
+    },
+    "verify-payment": {
+      "hasChanged": false,
+      "hash": "b307a6604f20ed7dd991b3bd06e4fa0eb3cc289b20ebde3e444f97dc35142844"
+    }
+  }
+}
