@@ -1,13 +1,29 @@
 name: Smart TrackerV8 VPS deploy
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run build
+      - uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_DEPLOY_KEY }}
+      - name: Upload and start
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H 179.236.88.49 >> ~/.ssh/known_hosts
+          ssh root@179.236.88.49 'mkdir -p /opt/smarttrackerv8-repo/dist'
+          scp -r dist/. root@179.236.88.49:/opt/smarttrackerv8-repo/dist/
+          ssh root@179.236.88.49 "printf '%s\n' 'services:' '  frontend:' '    image: nginx:1.27-alpine' '    restart: unless-stopped' '    ports:' '      - \"8084:80\"' '    volumes:' '      - /opt/smarttrackerv8-repo/dist:/usr/share/nginx/html:ro' > /opt/smarttrackerv8-repo/compose.yml"
+          ssh root@179.236.88.49 'docker compose -f /opt/smarttrackerv8-repo/compose.yml up -d && curl -fsS http://127.0.0.1:8084/ >/dev/null'
