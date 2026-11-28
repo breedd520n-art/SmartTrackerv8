@@ -15,7 +15,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run build
+      - name: Build with Supabase configuration
+        env:
+          VITE_SUPABASE_URL: https://hbbexwvyxpueucnfnolz.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_uVjQjge8300V_QVv0Nujkg_yyn_oKfF
+          VITE_SUPABASE_ANON_KEY: sb_publishable_uVjQjge8300V_QVv0Nujkg_yyn_oKfF
+        run: npm run build
       - uses: webfactory/ssh-agent@v0.9.0
         with:
           ssh-private-key: ${{ secrets.VPS_DEPLOY_KEY }}
