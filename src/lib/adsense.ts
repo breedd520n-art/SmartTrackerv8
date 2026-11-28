@@ -1,0 +1,3 @@
+export const ADSENSE_PUBLISHER_ID = 'pub-8228982942202142';
+export const ADSENSE_CLIENT = `ca-${ADSENSE_PUBLISHER_ID}`;
+export const ADSENSE_ADS_TXT_LINE = 'google.com, pub-8228982942202142, DIRECT, f08c47fec0942fa0';
