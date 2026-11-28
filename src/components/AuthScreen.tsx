@@ -1,6 +1,16 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { Loader2, Mail, Lock, TrendingUp, Zap, ShieldCheck, Gift } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  Gift,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+  TrendingUp,
+  Zap,
+} from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { AmbientBackground } from '@/components/AmbientBackground';
 
@@ -9,29 +19,27 @@ export function AuthScreen() {
   const [mode, setMode] = useState<'signin' | 'signup'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError(null);
     setBusy(true);
-    const fn = mode === 'signin' ? signIn : signUp;
-    const { error: err } = await fn(email.trim(), password);
+
+    const action = mode === 'signin' ? signIn : signUp;
+    const { error: authError } = await action(email.trim(), password);
+
     setBusy(false);
-    if (err) setError(err);
+    if (authError) setError(authError);
   }
 
   return (
     <div className="min-h-screen text-slate-100 flex flex-col lg:flex-row">
       <AmbientBackground />
 
-      {/* Left brand panel */}
       <div className="lg:w-1/2 relative overflow-hidden p-8 lg:p-14 flex flex-col justify-between min-h-[300px] lg:min-h-screen">
-        {/* Extra vibrant orbs for the brand side */}
-        <div className="absolute top-[10%] left-[5%] w-72 h-72 rounded-full blur-3xl opacity-30 animate-ambient" style={{ background: 'radial-gradient(circle, #10b981, transparent 70%)' }} />
-        <div className="absolute bottom-[5%] right-[10%] w-80 h-80 rounded-full blur-3xl opacity-20 animate-ambient-2" style={{ background: 'radial-gradient(circle, #3b82f6, transparent 70%)' }} />
-
         <div className="relative">
           <div className="flex items-center gap-3">
             <Logo size="md" />
@@ -42,42 +50,38 @@ export function AuthScreen() {
           </div>
         </div>
 
-        <div className="relative hidden lg:block">
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-12 h-12 rounded-2xl glass flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-emerald-400" />
-            </div>
-            <div className="w-12 h-12 rounded-2xl glass flex items-center justify-center">
-              <Zap className="w-6 h-6 text-blue-400" />
-            </div>
-            <div className="w-12 h-12 rounded-2xl glass flex items-center justify-center">
-              <ShieldCheck className="w-6 h-6 text-teal-400" />
-            </div>
+        <div className="relative hidden lg:block max-w-xl">
+          <div className="flex items-center gap-2 text-sm text-slate-400 mb-8">
+            <Gift className="w-4 h-4 text-emerald-400" />
+            <span>3-day free trial, no charge for 72 hours</span>
           </div>
-          <h2 className="text-4xl font-bold leading-tight mb-4 tracking-tight">
-            Live market signals.<br />
+          <h2 className="text-4xl font-bold leading-tight tracking-tight">
+            Live market signals.
+            <br />
             <span className="shimmer-text">Automated cash-back rewards.</span>
           </h2>
-          <p className="text-slate-400 max-w-md text-base leading-relaxed">
+          <p className="text-slate-400 mt-5 max-w-md leading-relaxed">
             Track crypto, forex, and more in real time. Link broker partners,
-            stack bonus multipliers, and earn automated payouts on a 6-month streak.
+            stack bonus multipliers, and earn automated payouts.
           </p>
-
-          <div className="mt-8 flex items-center gap-2 text-sm text-slate-400">
-            <Gift className="w-4 h-4 text-emerald-400" />
-            <span>3-day free trial — no charge for 72 hours</span>
+          <div className="mt-8 flex items-center gap-3 text-slate-400 text-sm">
+            <TrendingUp className="w-4 h-4 text-emerald-400" />
+            <span>Real-time dashboards</span>
+            <Zap className="w-4 h-4 text-blue-400 ml-3" />
+            <span>Fast alerts</span>
+            <ShieldCheck className="w-4 h-4 text-teal-400 ml-3" />
+            <span>Secure access</span>
           </div>
         </div>
 
-        <div className="relative text-xs text-slate-600 hidden lg:block">
+        <p className="relative text-xs text-slate-500 hidden lg:block">
           Educational tracking only. Not investment advice.
-        </div>
+        </p>
       </div>
 
-      {/* Right form */}
       <div className="lg:w-1/2 flex items-center justify-center p-6 lg:p-14 relative">
         <div className="w-full max-w-sm animate-fade-in-up">
-          <div className="lg:hidden flex items-center gap-2.5 mb-8">
+          <div className="lg:hidden flex items-center gap-2 mb-8">
             <Logo size="sm" />
             <span className="font-bold shimmer-text">Smart Tracker</span>
           </div>
@@ -100,25 +104,35 @@ export function AuthScreen() {
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@example.com"
                   className="w-full pl-11 pr-4 py-3 glass rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all duration-200"
                 />
               </div>
             </div>
+
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-2">Password</label>
               <div className="relative group">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 group-focus-within:text-emerald-400 transition-colors" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   minLength={6}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(event) => setPassword(event.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-11 pr-4 py-3 glass rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all duration-200"
+                  className="w-full pl-11 pr-12 py-3 glass rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all duration-200"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-500 hover:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 rounded-lg transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
@@ -131,7 +145,7 @@ export function AuthScreen() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-400 hover:to-blue-400 text-white font-semibold rounded-xl text-sm transition-all duration-300 disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:-translate-y-0.5"
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-400 hover:to-blue-400 text-white font-semibold rounded-xl text-sm transition-all duration-300 disabled:opacity-60 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25 hover:-translate-y-0.5"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === 'signup' ? 'Create account & start trial' : 'Sign in'}
@@ -141,7 +155,11 @@ export function AuthScreen() {
           <p className="text-sm text-slate-400 mt-7 text-center">
             {mode === 'signup' ? 'Already have an account?' : "Don't have an account?"}{' '}
             <button
-              onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(null); }}
+              type="button"
+              onClick={() => {
+                setMode(mode === 'signup' ? 'signin' : 'signup');
+                setError(null);
+              }}
               className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
             >
               {mode === 'signup' ? 'Sign in' : 'Start free trial'}
