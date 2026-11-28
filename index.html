@@ -6,32 +6,19 @@
     <meta name="theme-color" content="#07111f" />
     <title>Smart TrackerV8</title>
     <style>
-      .password-toggle-control {
-        position: absolute;
-        right: 8px;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 20;
-        border: 0;
-        background: transparent;
-        color: #93a4bf;
-        cursor: pointer;
-        font: inherit;
-        font-size: 0.78rem;
-        line-height: 1;
-        padding: 4px;
-      }
-      .password-toggle-control:hover,
-      .password-toggle-control:focus-visible {
-        color: #ffffff;
-      }
-      .password-toggle-host {
-        position: relative !important;
-      }
-      .password-toggle-host input[type="password"],
-      .password-toggle-host input[type="text"] {
-        padding-right: 58px !important;
-      }
+      .password-toggle-control { position:absolute; right:8px; top:50%; transform:translateY(-50%); z-index:20; border:0; background:transparent; color:#93a4bf; cursor:pointer; font:inherit; font-size:.78rem; line-height:1; padding:4px; }
+      .password-toggle-control:hover,.password-toggle-control:focus-visible { color:#fff; }
+      .password-toggle-host { position:relative !important; }
+      .password-toggle-host input[type="password"],.password-toggle-host input[type="text"] { padding-right:58px !important; }
+      .mining-overview { max-width:1180px; margin:28px auto; padding:0 6%; color:#edf4ff; }
+      .mining-overview h2 { margin:0 0 8px; }
+      .mining-overview-intro { color:#9bb0cc; margin:0 0 16px; }
+      .mining-overview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+      .mining-card { background:#0e2038; border:1px solid #233d60; border-radius:16px; padding:18px; }
+      .mining-card h3 { margin:0 0 8px; }
+      .mining-card p { margin:6px 0; color:#b6c7dc; }
+      .mining-status { color:#7ee2b5 !important; font-size:.9rem; }
+      .mining-note { color:#9bb0cc; font-size:.85rem; margin-top:14px; }
     </style>
   </head>
   <body>
@@ -61,9 +48,35 @@
             host.appendChild(button);
           });
         };
-        const observer = new MutationObserver(enhancePasswordFields);
-        observer.observe(document.documentElement, { childList: true, subtree: true });
-        enhancePasswordFields();
+        const renderMiningOverview = () => {
+          const root = document.querySelector('#root');
+          if (!root || document.querySelector('[data-mining-overview="true"]')) return;
+          const section = document.createElement('section');
+          section.className = 'mining-overview';
+          section.dataset.miningOverview = 'true';
+          section.innerHTML = `
+            <h2>Mining pools and solo mining</h2>
+            <p class="mining-overview-intro">Current production mining connectors for Smart TrackerV8.</p>
+            <div class="mining-overview-grid">
+              <article class="mining-card">
+                <h3>Kaspa (KAS)</h3>
+                <p><strong>Pool mining:</strong> f2pool SSL</p>
+                <p class="mining-status">Connector deployed, waiting for a miner connection</p>
+              </article>
+              <article class="mining-card">
+                <h3>Kaspa (KAS)</h3>
+                <p><strong>Solo mining:</strong> Smart TrackerV8 node</p>
+                <p class="mining-status">Node synchronizing before solo shares can be accepted</p>
+              </article>
+            </div>
+            <p class="mining-note">Additional coins and pools can be added as their connectors and payout checks are completed.</p>
+          `;
+          root.appendChild(section);
+        };
+        const enhance = () => { enhancePasswordFields(); renderMiningOverview(); };
+        const observer = new MutationObserver(enhance);
+        observer.observe(document.documentElement, { childList:true, subtree:true });
+        enhance();
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
