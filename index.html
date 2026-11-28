@@ -2,33 +2,70 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1" />
-
-    <!-- PWA -->
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0a0e14" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Smart Tracker" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
-
-    <title>Smart Tracker — Signals & Trading</title>
-    <meta name="description" content="Accurate trading signals with Take Profit & Stop Loss levels, live markets, paper trading terminal, and cash-back rewards." />
-    <meta property="og:image" content="https://bolt.new/static/og_default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://bolt.new/static/og_default.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07111f" />
+    <title>Smart TrackerV8</title>
+    <style>
+      .password-toggle-control {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 20;
+        border: 0;
+        background: transparent;
+        color: #93a4bf;
+        cursor: pointer;
+        font: inherit;
+        font-size: 0.78rem;
+        line-height: 1;
+        padding: 4px;
+      }
+      .password-toggle-control:hover,
+      .password-toggle-control:focus-visible {
+        color: #ffffff;
+      }
+      .password-toggle-host {
+        position: relative !important;
+      }
+      .password-toggle-host input[type="password"],
+      .password-toggle-host input[type="text"] {
+        padding-right: 58px !important;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
-        });
-      }
+      (() => {
+        const enhancePasswordFields = () => {
+          document.querySelectorAll('input[type="password"]').forEach((input) => {
+            if (input.dataset.passwordVisibilityControl === 'true') return;
+            const host = input.parentElement;
+            if (!host) return;
+            host.classList.add('password-toggle-host');
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'password-toggle-control';
+            button.textContent = 'Show';
+            button.setAttribute('aria-label', 'Show password');
+            button.setAttribute('aria-pressed', 'false');
+            button.addEventListener('click', () => {
+              const visible = input.type === 'password';
+              input.type = visible ? 'text' : 'password';
+              button.textContent = visible ? 'Hide' : 'Show';
+              button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+              button.setAttribute('aria-pressed', String(visible));
+            });
+            input.dataset.passwordVisibilityControl = 'true';
+            host.appendChild(button);
+          });
+        };
+        const observer = new MutationObserver(enhancePasswordFields);
+        observer.observe(document.documentElement, { childList: true, subtree: true });
+        enhancePasswordFields();
+      })();
     </script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
