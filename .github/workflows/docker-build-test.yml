@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   docker-build-test:
     runs-on: ubuntu-latest
@@ -42,6 +46,35 @@ jobs:
 
       - name: Check backend image runtime
         run: docker run --rm smarttrackerv8-backend:test node --version
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.frontend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/smarttrackerv8-frontend:main
+            ghcr.io/${{ github.repository_owner }}/smarttrackerv8-frontend:${{ github.sha }}
+          build-args: |
+            VITE_API_BASE_URL=${{ env.VITE_API_BASE_URL }}
+
+      - name: Publish backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/smarttrackerv8-backend:main
+            ghcr.io/${{ github.repository_owner }}/smarttrackerv8-backend:${{ github.sha }}
 
       - name: Cleanup
         if: always()
