@@ -10,8 +10,16 @@ export type MarketData = {
   source?: 'live' | 'unavailable';
 };
 
+const EMPTY_MARKET_DATA: MarketData = {
+  crypto: {},
+  forex: {},
+  updated: null,
+  timestamp: '',
+  source: 'unavailable',
+};
+
 export function useMarketData() {
-  const [data, setData] = useState<MarketData | null>(null);
+  const [data, setData] = useState<MarketData>(EMPTY_MARKET_DATA);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
