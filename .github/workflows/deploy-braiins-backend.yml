@@ -8,6 +8,12 @@ on:
       - ".github/workflows/deploy-braiins-backend.yml"
   workflow_dispatch:
 
+env:
+  VPS_HOST: ${{ secrets.VPS_HOST }}
+  VPS_USER: ${{ secrets.VPS_USER }}
+  VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+  BRAIINS_POOL_API_KEY: ${{ secrets.BRAIINS_POOL_API_KEY }}
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -16,8 +22,6 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Configure SSH
-        env:
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_rsa
@@ -31,8 +35,6 @@ jobs:
           scp backend/docker-compose.braiins.yml "$VPS_USER@$VPS_HOST:/opt/smarttrackerv8-braiins/docker-compose.yml"
 
       - name: Write protected environment and start backend
-        env:
-          BRAIINS_POOL_API_KEY: ${{ secrets.BRAIINS_POOL_API_KEY }}
         run: |
           printf 'BRAIINS_POOL_API_KEY=%s\n' "$BRAIINS_POOL_API_KEY" | ssh "$VPS_USER@$VPS_HOST" 'umask 077; mkdir -p /opt/smarttrackerv8-braiins; cat > /opt/smarttrackerv8-braiins/.env'
           ssh "$VPS_USER@$VPS_HOST" 'cd /opt/smarttrackerv8-braiins && docker compose -f docker-compose.yml up -d --build'
@@ -40,6 +42,3 @@ jobs:
       - name: Verify backend locally on VPS
         run: |
           ssh "$VPS_USER@$VPS_HOST" 'curl --fail --silent --show-error http://127.0.0.1:8091/health'
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
